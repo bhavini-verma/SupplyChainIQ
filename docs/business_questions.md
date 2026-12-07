@@ -15,13 +15,13 @@ Calculates revenue, COGS, gross profit, and profit margin per product across all
 ### Q2 — What are the monthly revenue trends, and what is the cumulative revenue to date?
 **Query #4 — Monthly Revenue + Running Total**
 Groups revenue by calendar month and computes a running cumulative total.
-- **SQL techniques:** `DATE_FORMAT()`, CTE, `SUM() OVER (ORDER BY sales_month)` window function
+- **SQL techniques:** `DATE_FORMAT()`, subquery, `SUM() OVER (ORDER BY sales_month)` window function
 - **Business value:** Reveals growth trends and seasonal patterns; running total shows trajectory toward annual targets
 
 ### Q3 — Which product is the top seller each month?
 **Query #5 — Top Product Per Month**
 Identifies the single highest-revenue product for each month.
-- **SQL techniques:** Multi-level CTE, `ROW_NUMBER() OVER (PARTITION BY sales_month ORDER BY revenue DESC)` window function
+- **SQL techniques:** Nested subqueries, `ROW_NUMBER() OVER (PARTITION BY sales_month ORDER BY revenue DESC)` window function
 - **Business value:** Tracks changing demand patterns and informs promotional planning
 
 ---
@@ -49,7 +49,7 @@ Counts snapshot days where `quantity_on_hand = 0` and calculates a stockout perc
 ### Q7 — Which products are slow-moving relative to their inventory level?
 **Query #9 — Slow-Moving Inventory**
 Computes an inventory-to-sales ratio (average inventory ÷ units sold). High ratios indicate slow movers.
-- **SQL techniques:** Multi-CTE, `COALESCE()` to handle zero-sales products, `NULLIF()` for safe division
+- **SQL techniques:** Two joined subqueries, `COALESCE()` to handle zero-sales products, `NULLIF()` for safe division
 - **Business value:** Identifies overstock situations and candidates for clearance or discontinuation
 
 ---
@@ -65,7 +65,7 @@ Computes on-time delivery percentage using `received_date` vs `expected_date`.
 ### Q9 — How do suppliers rank overall?
 **Query #3 — Supplier Ranking**
 Ranks all suppliers by on-time delivery percentage.
-- **SQL techniques:** CTE + `RANK() OVER (ORDER BY on_time_percentage DESC)` window function
+- **SQL techniques:** Subquery + `RANK() OVER (ORDER BY on_time_percentage DESC)` window function
 - **Business value:** Single-view supplier scorecard for procurement leadership
 
 ---
@@ -94,7 +94,7 @@ Groups orders by `customer_type`, showing total customers, orders, units, revenu
 
 ### Q12 — What is the total component cost for a finished product?
 **Query #12 — BOM Cost Explosion**
-Traverses the product component hierarchy recursively to sum up all component costs.
-- **SQL techniques:** `WITH RECURSIVE` CTE — the most advanced query in the project
+Walks the product component hierarchy level by level with self-joins to sum up all component costs.
+- **SQL techniques:** `UNION ALL` of self-joins on `product_components`, one per BOM level (up to 3)
 - **Business value:** Determines true manufacturing cost by rolling up multi-level component prices; essential for accurate margin calculation on assembled products
 

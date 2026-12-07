@@ -16,7 +16,10 @@
 ## Implementation Decisions
 
 ### Why MySQL 8.0?
-MySQL 8.0 introduced native window functions (`ROW_NUMBER`, `RANK`, `LAG`, `LEAD`, rolling frames) and full support for Recursive CTEs. These are required for Queries #3–#6 and #12. Earlier versions would require procedural workarounds.
+MySQL 8.0 introduced native window functions (`ROW_NUMBER`, `RANK`, `LAG`, `LEAD`, rolling frames). These are required for Queries #3–#6. Earlier versions would require procedural workarounds.
+
+### Why self-joins for the BOM (Query #12)?
+The bill of materials is walked with one self-join on `product_components` per level. The current data is at most 2 levels deep and the query covers 3; a deeper hierarchy needs one more self-join per extra level.
 
 ### Why InnoDB?
 InnoDB is required for:

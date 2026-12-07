@@ -8,7 +8,7 @@
 
 SupplyChainIQ is a relational database system designed to support supply chain operations for a technology hardware distributor. It tracks the complete flow of goods — from supplier procurement through warehouse inventory management to customer order fulfilment — and provides a suite of analytical SQL queries to answer key business questions.
 
-The project demonstrates practical database engineering skills including schema design, referential integrity, trigger-based automation, analytical views, query optimisation, and advanced SQL techniques such as window functions and recursive CTEs.
+The project demonstrates practical database engineering skills including schema design, referential integrity, trigger-based automation, analytical views, query optimisation, and advanced SQL techniques such as window functions, subqueries and multi-level self-joins.
 
 ---
 
@@ -33,7 +33,7 @@ This project builds the database infrastructure and analytical queries to answer
 | Database Engine | MySQL 8.0+ |
 | Storage Engine | InnoDB |
 | Development Environment | MySQL Workbench 8.0 |
-| SQL Standard | SQL:2003 (Window Functions, CTEs) |
+| SQL Standard | SQL:2003 (Window Functions) |
 | Character Set | utf8mb4 |
 
 ---
@@ -106,9 +106,8 @@ inventory ──(trigger)──> reorder_alerts
 | Multi-table INNER JOIN | All analysis queries |
 | LEFT JOIN | Supplier reliability, slow-moving inventory |
 | GROUP BY / HAVING | Profitability, segmentation, fulfilment |
-| Subqueries | Inventory coverage test |
-| CTEs (Common Table Expressions) | Queries #3, #4, #5, #9 |
-| Recursive CTE | Query #12 — BOM cost explosion |
+| Subqueries (derived tables) | Queries #3, #4, #5, #6, #9, #12; inventory coverage test |
+| Self-joins (one per BOM level) | Query #12 — BOM cost explosion |
 | Window: `RANK()` | Query #3 — Supplier ranking |
 | Window: `ROW_NUMBER()` | Query #5 — Top product per month |
 | Window: `SUM() OVER()` | Query #4 — Running revenue total |
@@ -132,16 +131,16 @@ All 12 queries are in [`database/analytics/06_analysis.sql`](database/analytics/
 |---|---|---|
 | 1 | Product profitability — revenue, COGS, margin | Aggregation, NULLIF |
 | 2 | Supplier on-time delivery percentage | Conditional aggregation |
-| 3 | Supplier performance ranking | CTE + RANK() |
-| 4 | Monthly revenue with running total | CTE + SUM() OVER() |
-| 5 | Top-selling product each month | Multi-CTE + ROW_NUMBER() |
+| 3 | Supplier performance ranking | Subquery + RANK() |
+| 4 | Monthly revenue with running total | Subquery + SUM() OVER() |
+| 5 | Top-selling product each month | Nested subqueries + ROW_NUMBER() |
 | 6 | 7-day rolling inventory average | AVG() OVER() with ROWS BETWEEN |
 | 7 | Stockout days and percentage by product/warehouse | CASE/WHEN aggregation |
 | 8 | Warehouse fulfilment speed (avg/min/max days) | DATEDIFF, MIN/MAX/AVG |
-| 9 | Slow-moving inventory (inventory-to-sales ratio) | Multi-CTE, COALESCE |
+| 9 | Slow-moving inventory (inventory-to-sales ratio) | Two joined subqueries, COALESCE |
 | 10 | Products currently below reorder threshold | Filtered JOIN |
 | 11 | Retail vs Wholesale customer segmentation | Multi-dimension GROUP BY |
-| 12 | BOM total component cost for a finished product | **Recursive CTE** |
+| 12 | BOM total component cost for a finished product | **Multi-level self-joins** |
 
 ---
 
@@ -324,5 +323,5 @@ All screenshots are genuine MySQL Workbench captures from the live `supply_chain
 **Database:** MySQL 8.0+  
 **Tables:** 12 · **Records:** 31,575+ · **Queries:** 12 · **Views:** 2 · **Triggers:** 1 · **Indexes:** 6  
 
-> Built to demonstrate practical database engineering — schema design, referential integrity, trigger-based automation, window functions, recursive CTEs, and query optimisation — using a realistic supply chain business domain.
+> Built to demonstrate practical database engineering — schema design, referential integrity, trigger-based automation, window functions, multi-level self-joins, and query optimisation — using a realistic supply chain business domain.
 

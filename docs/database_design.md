@@ -10,7 +10,7 @@ The `supply_chain` database is designed around **third normal form (3NF)** to mi
 `inventory` holds the live stock level (one row per product × warehouse). `inventory_snapshots` captures daily point-in-time levels for trend analysis. This separation allows fast current-stock lookups without loading historical data.
 
 **2. Bill of Materials via self-referencing table**
-`product_components` uses two foreign keys both pointing to `products`, enabling a recursive multi-level BOM. The Recursive CTE in `06_analysis.sql` traverses this hierarchy to calculate total component cost for any finished product.
+`product_components` uses two foreign keys both pointing to `products`, enabling a multi-level BOM. Query #12 in `06_analysis.sql` walks this hierarchy with one self-join per level to calculate total component cost for a finished product.
 
 **3. ENUM for status fields**
 `purchase_orders.status` and `orders.status` use ENUMs (`PENDING`, `RECEIVED`/`SHIPPED`, `CANCELLED`) rather than a lookup table. This keeps queries readable and enforces valid values at the database level without an extra join.
